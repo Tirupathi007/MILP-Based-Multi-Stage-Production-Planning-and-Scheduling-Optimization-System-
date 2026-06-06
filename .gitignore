@@ -1,0 +1,8 @@
+# Exclude the input data generator and pipeline orchestrator from Git
+src/generate_inputs.py
+run_pipeline.py
+
+# Exclude temporary cache/bytecode files
+__pycache__/
+.pytest_cache/
+*.pyc

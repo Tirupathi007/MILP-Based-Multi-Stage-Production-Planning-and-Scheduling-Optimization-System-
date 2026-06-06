@@ -1,0 +1,16 @@
+wc_id,wc_name,tag,capacity_uph,efficiency,setup_min,cleanup_min,shift_hr
+S1,Shearing (Boschert),Fabrication,60,0.85,15,10,8
+S2,Shearing (OMAG),Fabrication,55,0.82,15,10,8
+S3,Shearing (ACL),Fabrication,50,0.8,15,10,8
+P1,Punching (AE Amada),Fabrication,40,0.88,20,10,8
+P2,Punching (Vipros),Fabrication,45,0.85,20,10,8
+B1,Bending (Trumpf),Fabrication,35,0.9,25,10,8
+B2,Bending (Amada RG),Fabrication,30,0.87,25,10,8
+W1,Welding Station 1,Fabrication,20,0.8,30,15,8
+A1,PCB Assembly Line 1,Assembly,80,0.92,20,10,8
+A2,PCB Assembly Line 2,Assembly,70,0.9,20,10,8
+A3,Final Assembly 1,Assembly,30,0.88,15,10,8
+A4,Final Assembly 2,Assembly,25,0.85,15,10,8
+T1,Testing & QC Line 1,Testing,50,0.95,10,5,8
+T2,Testing & QC Line 2,Testing,45,0.93,10,5,8
+PK,Packaging Station,Packaging,100,0.95,5,5,8
