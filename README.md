@@ -1,21 +1,24 @@
-# NLC — MILP Multi-Stage Production Scheduling Engine
+# NLC — Multi-Stage Production Scheduling & Optimization Engine
 
 ## Overview
-A Mixed-Integer Linear Program (MILP) that solves the multi-stage production scheduling
-problem: assign manufacturing operations to work centers, sequence them without overlap,
-and minimize weighted order lateness — across the full fabrication-to-packaging routing chain.
+A production scheduling optimization engine that solves the multi-stage manufacturing scheduling problem: assign operations to eligible work centers, sequence them without overlap, and minimize weighted order lateness across the fabrication-to-packaging routing chain.
+
+The codebase features two distinct scheduling models:
+1. **MILP Engine**: A Mixed-Integer Linear Program utilizing Pyomo with a Gurobi solver backend.
+2. **CP-SAT Engine**: A Constraint Programming solver using Google OR-Tools CP-SAT (ideal for fast sequencing and scheduling).
 
 ## Project Directory Structure
 ```
 NLC_Scheduling_full_assumed/
 │
-├── run_pipeline.py                 # E2E pipeline script (recommended entry point)
+├── run_pipeline.py                 # MILP E2E pipeline script (recommended MILP entry point)
 ├── README.md                       # Project documentation
 ├── NLC_MILP_Technical_Report.docx  # Full technical report
 │
 ├── src/                            # Engine Python source code
-│   ├── generate_inputs.py          # Data generator script
-│   └── milp_multistage_pyomo.py    # Pyomo MILP solver (configured for Gurobi)
+│   ├── generate_inputs.py          # Input data generator script
+│   ├── milp_multistage_pyomo.py    # Pyomo MILP solver (configured for Gurobi)
+│   └── scheduling_cpsat.py         # Google OR-Tools CP-SAT scheduling model
 │
 ├── input_data/                     # Directory containing generated input CSV files
 │   ├── sales_orders.csv
@@ -26,54 +29,55 @@ NLC_Scheduling_full_assumed/
 │   ├── production_calendar.csv
 │   └── setup_matrix.csv
 │
-└── output/                         # Directory containing scheduling results & reports
+├── output/                         # Directory containing MILP scheduling results
+│   ├── schedule.csv
+│   ├── order_kpi.csv
+│   ├── wc_utilisation.csv
+│   └── final_schedule_report.xlsx  # Consolidated Excel report (MILP)
+│
+└── output_cpsat/                   # Directory containing CP-SAT scheduling results
     ├── schedule.csv
     ├── order_kpi.csv
     ├── wc_utilisation.csv
-    └── final_schedule_report.xlsx  # Consolidated Excel workbook (all reports in one)
+    └── final_schedule_report.xlsx  # Consolidated Excel report (CP-SAT)
 ```
 
 ## Usage
 
-### 1. Run the Full Orchestration Pipeline (Recommended)
-The root-level `run_pipeline.py` script automatically runs the full end-to-end process:
-1. Calls `src/generate_inputs.py` to generate the fresh inputs in `input_data/`.
-2. Runs the solver (`src/milp_multistage_pyomo.py` configured to solve using Gurobi).
-3. Consolidates output CSVs into a single Excel sheet (`output/final_schedule_report.xlsx`).
-4. Prints a KPI summary directly to the terminal.
-
+### 1. Run the MILP Pipeline
+This runs the full input generation, executes the Pyomo MILP model, and produces consolidated Excel outputs in `output/`:
 ```bash
 python run_pipeline.py
 ```
 
-### 2. Run Steps Individually (Optional)
+### 2. Run the CP-SAT Engine
+To run the Constraint Programming model, execute the script directly. It reads the same inputs and generates outputs in `output_cpsat/`:
+```bash
+python src/scheduling_cpsat.py
+```
+
+### 3. Run Steps Individually (Optional)
 
 #### A. Generate Input Data
 ```bash
 python src/generate_inputs.py
 ```
 
-#### B. Run Solver
+#### B. Run Pyomo Solver Directly
 ```bash
 python src/milp_multistage_pyomo.py
 ```
 
-## Outputs (in `output/`)
-| File | Description |
-|------|-------------|
-| final_schedule_report.xlsx | Consolidated Excel workbook containing Schedule, Order KPIs, and WC Utilisation |
-| schedule.csv | 73-job schedule with WC assignment, start/finish times |
-| order_kpi.csv | Per-order lateness, on-time flag, priority |
-| wc_utilisation.csv | Work-center utilisation summary |
-| NLC_MILP_Technical_Report.docx | Full technical report |
-
-## Model Summary
-- **Objective**: min Σ w_i · L_i (weighted lateness)
-- **Variables**: x_{k,j} (assignment), S_k, F_k (timing), L_i (lateness), y_{k1,k2,j} (sequencing)
-- **Constraints**: C1 Assignment | C2 Finish Time | C3 Lateness | C4 Non-Overlap | C5 Routing Precedence | C6 Release Date | C7 Capacity
+## Outputs comparison (`output/` vs `output_cpsat/`)
+Both solvers produce the following identical output files:
+* **`schedule.csv`**: Detailed operations schedule containing machine assignments and start/finish times.
+* **`order_kpi.csv`**: Lateness KPIs, priorities, and on-time statistics per customer order.
+* **`wc_utilisation.csv`**: Work center capacity and utilization summary.
+* **`final_schedule_report.xlsx`**: A consolidated multi-sheet workbook containing all three sheets.
 
 ## Dependencies
 ```bash
-pip install pyomo pandas openpyxl gurobipy
-# A valid Gurobi license is required for the solver.
+pip install pyomo pandas openpyxl gurobipy ortools
+# A valid Gurobi license is required for the MILP solver.
+# OR-Tools is required for the CP-SAT solver.
 ```
